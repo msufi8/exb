@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyberjaya Weather Widget – Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* ── Reset ── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            padding: 24px;
+        }
+
+        /* ── Widget shell (matches ExB default size) ── */
+        .widget-shell {
+            width: 420px;
+            min-height: 580px;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        /* ─── Styles copied from widget.css ─────────────────────────────── */
+        .cw-root {
+            --cw-bg: linear-gradient(145deg, #0f2027, #203a43, #2c5364);
+            --cw-card: rgba(255, 255, 255, 0.07);
+            --cw-border: rgba(255, 255, 255, 0.12);
+            --cw-accent: #38d9a9;
+            --cw-accent2: #74c0fc;
+            --cw-text: #e9ecef;
+            --cw-muted: rgba(255, 255, 255, 0.5);
+            --cw-radius: 14px;
+
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--cw-bg);
+            color: var(--cw-text);
+            border-radius: var(--cw-radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+        }
+
+        .cw-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .cw-location {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .cw-pin {
+            font-size: 14px;
+        }
+
+        .cw-city {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            color: #fff;
+        }
+
+        .cw-country {
+            font-size: 12px;
+            color: var(--cw-muted);
+        }
+
+        .cw-refresh {
+            background: var(--cw-card);
+            border: 1px solid var(--cw-border);
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .cw-refresh:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .cw-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 40px 0;
+            color: var(--cw-muted);
+            font-size: 14px;
+        }
+
+        .cw-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            border-top-color: var(--cw-accent);
+            border-radius: 50%;
+            animation: cw-spin 0.8s linear infinite;
+        }
+
+        @keyframes cw-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .cw-error {
+            color: #ff8787;
+        }
+
+        .cw-error button {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid #ff8787;
+            background: transparent;
+            color: #ff8787;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .cw-error button:hover {
+            background: rgba(255, 135, 135, 0.15);
+        }
+
+        .cw-today {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--cw-card);
+            border: 1px solid var(--cw-border);
+            border-radius: var(--cw-radius);
+            padding: 16px;
+        }
+
+        .cw-today-icon {
+            font-size: 58px;
+            line-height: 1;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .cw-today-info {
+            flex: 1;
+        }
+
+        .cw-today-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--cw-accent);
+            margin-bottom: 2px;
+        }
+
+        .cw-today-condition {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .cw-today-when {
+            font-size: 12px;
+            color: var(--cw-muted);
+            margin-bottom: 8px;
+        }
+
+        .cw-today-temp {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .cw-temp-min {
+            color: var(--cw-accent2);
+        }
+
+        .cw-temp-max {
+            color: #ff8787;
+        }
+
+        .cw-temp-sep {
+            color: var(--cw-muted);
+            font-size: 18px;
+        }
+
+        .cw-periods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .cw-period {
+            background: var(--cw-card);
+            border: 1px solid var(--cw-border);
+            border-radius: 10px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .cw-period:hover {
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        .cw-period-label {
+            font-size: 11px;
+            color: var(--cw-muted);
+        }
+
+        .cw-period-val {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--cw-text);
+            line-height: 1.2;
+        }
+
+        .cw-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--cw-muted);
+            padding: 0 2px;
+            margin-top: 4px;
+        }
+
+        .cw-forecast-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cw-forecast-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--cw-card);
+            border: 1px solid var(--cw-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            transition: background 0.2s;
+        }
+
+        .cw-forecast-row:hover {
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        .cw-forecast-today {
+            border-color: rgba(56, 217, 169, 0.35);
+        }
+
+        .cw-fc-date {
+            width: 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .cw-fc-wd {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--cw-text);
+        }
+
+        .cw-fc-day {
+            font-size: 11px;
+            color: var(--cw-muted);
+        }
+
+        .cw-fc-icon {
+            font-size: 20px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .cw-fc-cond {
+            flex: 1;
+            font-size: 13px;
+            color: var(--cw-text);
+        }
+
+        .cw-fc-temp {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .cw-fc-min {
+            color: var(--cw-accent2);
+        }
+
+        .cw-fc-divider {
+            color: var(--cw-muted);
+            margin: 0 2px;
+        }
+
+        .cw-fc-max {
+            color: #ff8787;
+        }
+
+        .cw-footer {
+            font-size: 10px;
+            color: var(--cw-muted);
+            text-align: center;
+            padding-top: 4px;
+        }
+
+        /* ────────────────────────────────────────────────────────────────── */
+    </style>
+</head>
+
+<body>
+    <div class="widget-shell">
+        <div class="cw-root" id="widget"></div>
+    </div>
+
+    <script>
+        // ── Translation maps (mirrors widget.tsx) ──────────────────────────────
+        const CONDITIONS_EN = {
+            'Tiada hujan': 'No Rain',
+            'Hujan': 'Rain',
+            'Hujan di beberapa tempat': 'Rain – Several Areas',
+            'Hujan di satu dua tempat': 'Rain – Isolated',
+            'Hujan di satu dua tempat di kawasan pantai': 'Rain – Coastal',
+            'Hujan di satu dua tempat di kawasan pedalaman': 'Rain – Inland',
+            'Ribut petir': 'Thunderstorm',
+            'Ribut petir di beberapa tempat': 'Thunderstorm – Several Areas',
+            'Ribut petir di beberapa tempat di kawasan pedalaman': 'Thunderstorm – Inland Areas',
+            'Ribut petir di satu dua tempat': 'Thunderstorm – Isolated',
+            'Ribut petir di satu dua tempat di kawasan pantai': 'Thunderstorm – Coastal',
+            'Ribut petir di satu dua tempat di kawasan pedalaman': 'Thunderstorm – Inland',
+            'Berjerebu': 'Hazy',
+        };
+        const WHEN_EN = {
+            'Pagi': 'Morning', 'Petang': 'Afternoon', 'Malam': 'Night',
+            'Pagi dan Petang': 'Morning & Afternoon', 'Pagi dan Malam': 'Morning & Night',
+            'Petang dan Malam': 'Afternoon & Night', 'Sepanjang Hari': 'All Day',
+        };
+        function tr(bm) { return CONDITIONS_EN[bm] ?? bm; }
+        function trWhen(bm) { return WHEN_EN[bm] ?? bm; }
+        function icon(f) {
+            const l = f.toLowerCase();
+            if (l.includes('ribut')) return '⛈️';
+            if (l.includes('hujan')) return '🌧️';
+            if (l.includes('berjerebu')) return '🌫️';
+            return '☀️';
+        }
+        function formatDate(s) {
+            const d = new Date(s + 'T00:00:00');
+            return {
+                day: d.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }),
+                wd: d.toLocaleDateString('en-MY', { weekday: 'short' }),
+            };
+        }
+        function isToday(s) {
+            const t = new Date(); t.setHours(0, 0, 0, 0);
+            return new Date(s + 'T00:00:00') >= t;
+        }
+
+        const API = 'https://api.data.gov.my/weather/forecast?contains=Cyberjaya@location__location_name&limit=7&sort=-date';
+        const root = document.getElementById('widget');
+
+        function showLoading() {
+            root.innerHTML = `
+        <div class="cw-header">
+          <div class="cw-location">
+            <span class="cw-pin">📍</span>
+            <span class="cw-city">Cyberjaya</span>
+            <span class="cw-country">Selangor, Malaysia</span>
+          </div>
+          <button class="cw-refresh" onclick="loadData()" title="Refresh">🔄</button>
+        </div>
+        <div class="cw-state"><div class="cw-spinner"></div><p>Loading forecast…</p></div>`;
+        }
+
+        function showError(msg) {
+            root.innerHTML = `
+        <div class="cw-header">
+          <div class="cw-location">
+            <span class="cw-pin">📍</span>
+            <span class="cw-city">Cyberjaya</span>
+            <span class="cw-country">Selangor, Malaysia</span>
+          </div>
+          <button class="cw-refresh" onclick="loadData()" title="Refresh">🔄</button>
+        </div>
+        <div class="cw-state cw-error">
+          <span>⚠️</span>
+          <p>Failed to load: ${msg}</p>
+          <button onclick="loadData()">Retry</button>
+        </div>`;
+        }
+
+        function render(data) {
+            const forecasts = data
+                .filter(r => isToday(r.date))
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (!forecasts.length) {
+                root.innerHTML = `<div class="cw-state"><p>No forecast data available.</p></div>`;
+                return;
+            }
+
+            const t = forecasts[0];
+            const now = new Date().toLocaleTimeString('en-MY');
+
+            const rows = forecasts.map((f, i) => {
+                const { day, wd } = formatDate(f.date);
+                return `<div class="cw-forecast-row ${i === 0 ? 'cw-forecast-today' : ''}">
+          <div class="cw-fc-date">
+            <span class="cw-fc-wd">${i === 0 ? 'Today' : wd}</span>
+            <span class="cw-fc-day">${day}</span>
+          </div>
+          <div class="cw-fc-icon">${icon(f.summary_forecast)}</div>
+          <div class="cw-fc-cond">${tr(f.summary_forecast)}</div>
+          <div class="cw-fc-temp">
+            <span class="cw-fc-min">${f.min_temp}°</span>
+            <span class="cw-fc-divider">/</span>
+            <span class="cw-fc-max">${f.max_temp}°</span>
+          </div>
+        </div>`;
+            }).join('');
+
+            root.innerHTML = `
+        <div class="cw-header">
+          <div class="cw-location">
+            <span class="cw-pin">📍</span>
+            <span class="cw-city">Cyberjaya</span>
+            <span class="cw-country">Selangor, Malaysia</span>
+          </div>
+          <button class="cw-refresh" onclick="loadData()" title="Refresh">🔄</button>
+        </div>
+
+        <div class="cw-today">
+          <div class="cw-today-icon">${icon(t.summary_forecast)}</div>
+          <div class="cw-today-info">
+            <div class="cw-today-label">Today</div>
+            <div class="cw-today-condition">${tr(t.summary_forecast)}</div>
+            <div class="cw-today-when">${trWhen(t.summary_when)}</div>
+            <div class="cw-today-temp">
+              <span class="cw-temp-min">${t.min_temp}°C</span>
+              <span class="cw-temp-sep">–</span>
+              <span class="cw-temp-max">${t.max_temp}°C</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cw-periods">
+          <div class="cw-period">
+            <span class="cw-period-label">🌅 Morning</span>
+            <span class="cw-period-val">${tr(t.morning_forecast)}</span>
+          </div>
+          <div class="cw-period">
+            <span class="cw-period-label">☀️ Afternoon</span>
+            <span class="cw-period-val">${tr(t.afternoon_forecast)}</span>
+          </div>
+          <div class="cw-period">
+            <span class="cw-period-label">🌙 Night</span>
+            <span class="cw-period-val">${tr(t.night_forecast)}</span>
+          </div>
+        </div>
+
+        <div class="cw-section-title">7-Day Forecast</div>
+        <div class="cw-forecast-list">${rows}</div>
+
+        <div class="cw-footer">Source: MET Malaysia via data.gov.my · Updated ${now}</div>
+      `;
+        }
+
+        function loadData() {
+            showLoading();
+            fetch(API)
+                .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .then(render)
+                .catch(e => showError(e.message));
+        }
+
+        loadData();
+    </script>
+</body>
+
+</html>

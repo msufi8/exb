@@ -1,0 +1,16 @@
+{
+  "name": "cyberjaya-weather-widget",
+  "type": "widget",
+  "version": "1.0.0",
+  "exbVersion": "1.13.0",
+  "author": "KUSEL",
+  "description": "Displays the 7-day weather forecast for Cyberjaya using data from data.gov.my.",
+  "copyright": "",
+  "license": "http://www.apache.org/licenses/LICENSE-2.0",
+  "properties": {},
+  "translatedLocales": ["en"],
+  "defaultSize": {
+    "width": 420,
+    "height": 620
+  }
+}
